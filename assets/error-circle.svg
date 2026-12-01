@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icons/system/status/error" clip-path="url(#clip0_0_5)">
+<circle id="Ellipse 1" cx="12" cy="12" r="10" fill="#B71F30"/>
+<path id="icon" d="M12.001 14.3135C12.5731 14.3137 13.0371 14.7774 13.0371 15.3496C13.037 15.9217 12.5731 16.3855 12.001 16.3857C11.4287 16.3857 10.9649 15.9219 10.9648 15.3496C10.9648 14.7773 11.4287 14.3135 12.001 14.3135ZM12 6.57129C12.4142 6.57129 12.75 6.90708 12.75 7.32129V12.4346C12.75 12.8488 12.4142 13.1846 12 13.1846C11.5858 13.1846 11.25 12.8488 11.25 12.4346V7.32129C11.25 6.90708 11.5858 6.57129 12 6.57129Z" fill="#FFFFFA"/>
+<g id="icons/system/status/error_2">
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_5">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>

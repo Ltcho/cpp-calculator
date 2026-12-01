@@ -1,416 +1,156 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transfer Partners - Travel Tools</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transfer Partners - Travel Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --surface-primary:#fffffa;
+      --surface-secondary:#f2efff;
+      --stroke-secondary:#e5e1e6;
+      --text-primary:#03001a;
+      --text-secondary:#47464a;
+      --action-primary:#483cff;
+      --action-label-primary:#fffffa;
+      --action-secondary:#f1f1f1;
+      --action-label-secondary:#03001a;
+      --feedback-success:#d7ffc2;
+      --on-success:#1d4a0b;
+      --feedback-warning:#fceec5;
+      --on-warning:#886807;
+      --font:'GG Mori','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:var(--font);background:#FFFBED;color:var(--text-primary);min-height:100vh;padding:20px}
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #FFFBED;
-            min-height: 100vh;
-            padding: 20px;
-        }
+    /* Module */
+    .container{max-width:920px;margin:0 auto;background:var(--surface-primary);border:1px solid var(--stroke-secondary);border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:24px}
 
-        /* Navigation Styles */
-        .nav-container {
-            max-width: 800px;
-            margin: 0 auto 20px;
-            text-align: center;
-        }
+    /* Card program selector */
+    .card-grid{display:flex;flex-wrap:wrap;gap:8px}
+    .card-button{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:12px 24px;border:none;border-radius:9999px;background:var(--action-secondary);color:var(--action-label-secondary);font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;cursor:pointer;transition:filter .2s}
+    .card-button:hover{filter:brightness(.95)}
+    .card-button:focus-visible{outline:2px solid var(--action-primary);outline-offset:2px}
+    .card-button.selected{background:var(--action-primary);color:var(--action-label-primary)}
+    .card-button.selected:hover{filter:brightness(1.1)}
 
-        .nav-menu {
-            background-color: #D7FFC2;
-            border: 2px solid #004449;
-            border-radius: 10px;
-            padding: 15px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
+    /* Search bar */
+    .search-container{display:none;align-items:center;gap:12px;height:64px;padding:0 24px;background:var(--surface-primary);border:1px solid var(--stroke-secondary);border-radius:100px;transition:border-color .2s}
+    .search-container:focus-within{border-color:var(--action-primary)}
+    .search-icon{flex-shrink:0}
+    .search-input{flex:1;min-width:0;font-family:inherit;font-size:16px;line-height:20px;color:var(--text-primary);background:transparent;border:none;outline:none}
+    .search-input::placeholder{color:var(--text-secondary)}
 
-        .nav-link {
-            color: #004449;
-            text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 5px;
-            transition: all 0.3s ease;
-            font-size: 14px;
-            font-weight: 500;
-        }
+    /* Partners */
+    .partners{display:none;flex-direction:column;gap:12px}
+    .visible{display:flex}
+    .partner-count{font-size:14px;line-height:1.2;color:var(--text-secondary)}
+    .table-container{border:1px solid var(--stroke-secondary);border-radius:8px;overflow:hidden}
+    .table-scroll{overflow-x:auto}
+    table{width:100%;min-width:560px;border-collapse:collapse;table-layout:fixed}
+    col.col-airline{width:calc(280 / 840 * 100%)}
+    th{padding:12px 16px;background:var(--surface-secondary);color:var(--text-secondary);font-size:14px;font-weight:600;line-height:1.2;text-align:left;white-space:nowrap}
+    th:not(:first-child),td:not(:first-child){padding-left:0}
+    td{padding:12px 16px;border-top:1px solid var(--stroke-secondary);background:var(--surface-primary);font-size:14px;line-height:1.5;vertical-align:middle}
+    .ratio-main{display:block;font-weight:600}
+    .ratio-note{display:block;margin-top:4px;font-size:12px;color:var(--text-secondary)}
+    .time-label{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap}
+    .time-label.instant{background:var(--feedback-success);color:var(--on-success)}
+    .time-label.slow{background:var(--feedback-warning);color:var(--on-warning)}
+    .no-match td{color:var(--text-secondary);text-align:center}
 
-        .nav-link:hover {
-            background: #004449;
-            color: #FFFBED;
-        }
+    /* Empty state */
+    .empty-state{font-size:14px;line-height:1.5;color:var(--text-secondary)}
 
-        .nav-link.active {
-            background: #004449;
-            color: white;
-            font-weight: 600;
-        }
-
-        .nav-divider {
-            color: #004449;
-            opacity: 0.3;
-        }
-
-        /* Main Container */
-        .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0, 68, 73, 0.1);
-            padding: 40px;
-            max-width: 800px;
-            width: 100%;
-            margin: 0 auto;
-            border: 2px solid #004449;
-        }
-
-        h1 {
-            color: #004449;
-            text-align: center;
-            margin-bottom: 10px;
-            font-size: 28px;
-            font-weight: 700;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #004449;
-            margin-bottom: 30px;
-            font-size: 14px;
-            opacity: 0.8;
-        }
-
-        /* Card Selector */
-        .card-selector {
-            margin-bottom: 30px;
-            text-align: center;
-        }
-
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .card-button {
-            padding: 12px 20px;
-            background: white;
-            border: 2px solid #004449;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 14px;
-            font-weight: 500;
-            color: #004449;
-            opacity: 0.7;
-        }
-
-        .card-button:hover {
-            background: #FFFBED;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 68, 73, 0.1);
-            opacity: 1;
-        }
-
-        .card-button.selected {
-            background: #483CFF;
-            color: white;
-            border-color: #483CFF;
-            opacity: 1;
-        }
-
-        /* Search Bar */
-        .search-container {
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 12px 40px 12px 12px;
-            border: 2px solid #004449;
-            border-radius: 10px;
-            font-size: 16px;
-            background: white;
-            color: #004449;
-            opacity: 0.7;
-            transition: all 0.3s ease;
-        }
-
-        .search-input:focus {
-            outline: none;
-            background: #FFFBED;
-            opacity: 1;
-        }
-
-        .search-icon {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #004449;
-            opacity: 0.5;
-        }
-
-        /* Stats */
-        .stats {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin: 20px 0;
-            padding: 15px;
-            background: #FFFBED;
-            border-radius: 10px;
-        }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 24px;
-            font-weight: 700;
-            color: #483CFF;
-        }
-
-        .stat-label {
-            font-size: 12px;
-            color: #004449;
-            opacity: 0.6;
-            margin-top: 4px;
-        }
-
-        /* Table Styles */
-        .table-container {
-            overflow-x: auto;
-            margin-top: 20px;
-            border-radius: 10px;
-            border: 2px solid #004449;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-
-        thead {
-            background: #D7FFC2;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        th {
-            padding: 12px;
-            text-align: left;
-            color: #004449;
-            font-weight: 600;
-            white-space: nowrap;
-            border-bottom: 2px solid #004449;
-        }
-
-        tbody tr {
-            border-bottom: 1px solid #e0e0e0;
-            transition: background 0.2s ease;
-        }
-
-        tbody tr:hover {
-            background: #FFFBED;
-        }
-
-        tbody tr:last-child {
-            border-bottom: none;
-        }
-
-        td {
-            padding: 12px;
-            color: #004449;
-        }
-
-        /* Special Badges */
-        .instant-badge {
-            display: inline-block;
-            background: #0BFF80;
-            color: #004449;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .slow-badge {
-            display: inline-block;
-            background: #FF592C;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .ratio-main {
-            font-weight: 600;
-            font-size: 15px;
-        }
-
-        .ratio-note {
-            display: block;
-            font-size: 11px;
-            color: #666;
-            margin-top: 2px;
-        }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #004449;
-            opacity: 0.6;
-        }
-
-        /* Mobile Responsive */
-        @media (max-width: 640px) {
-            .container {
-                padding: 20px;
-            }
-            
-            h1 {
-                font-size: 24px;
-            }
-
-            .card-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .table-container {
-                margin: 20px -20px;
-                border-radius: 0;
-                border-left: none;
-                border-right: none;
-            }
-
-            th, td {
-                padding: 8px;
-                font-size: 12px;
-            }
-        }
-    </style>
+    @media (max-width:640px){
+      .container{padding:24px}
+      .search-container{height:56px;padding:0 16px}
+    }
+  </style>
 </head>
 <body>
-    <!-- Navigation Menu -->
-    <div class="nav-container">
-        <nav class="nav-menu">
-            <a href="index.html" class="nav-link">CPP Calculator</a>
-            <span class="nav-divider">|</span>
-            <a href="transfer-partners.html" class="nav-link active">Transfer Partners</a>
-        </nav>
+  <div class="container">
+    <!-- Card program selector -->
+    <div class="card-grid" role="group" aria-label="Credit card program">
+      <button class="card-button" data-card="American Express">Amex</button>
+      <button class="card-button" data-card="Bilt">Bilt</button>
+      <button class="card-button" data-card="Capital One">Capital One</button>
+      <button class="card-button" data-card="Chase">Chase</button>
+      <button class="card-button" data-card="Citi">Citi</button>
+      <button class="card-button" data-card="Wells Fargo">Wells Fargo</button>
     </div>
 
-    <!-- Main Container -->
-    <div class="container">
-        <h1>✈️ Credit Card Transfer Partners</h1>
-        <p class="subtitle">Find transfer ratios, times, and minimum requirements for your points</p>
-        
-        <!-- Card Selector -->
-        <div class="card-selector">
-            <div class="card-grid">
-                <button class="card-button" onclick="selectCard('American Express')">Amex</button>
-                <button class="card-button" onclick="selectCard('Bilt')">Bilt</button>
-                <button class="card-button" onclick="selectCard('Capital One')">Capital One</button>
-                <button class="card-button" onclick="selectCard('Chase')">Chase</button>
-                <button class="card-button" onclick="selectCard('Citi')">Citi</button>
-                <button class="card-button" onclick="selectCard('Wells Fargo')">Wells Fargo</button>
-            </div>
-        </div>
+    <!-- Search bar (appears after card selection) -->
+    <label id="searchContainer" class="search-container">
+      <img class="search-icon" src="assets/search.svg" width="24" height="24" alt="">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search airlines" aria-label="Search airlines">
+    </label>
 
-        <!-- Search Bar (appears after card selection) -->
-        <div id="searchContainer" class="search-container" style="display: none;">
-            <input type="text" id="searchInput" class="search-input" placeholder="Search airlines..." onkeyup="filterTable()">
-            <span class="search-icon">🔍</span>
+    <!-- Partners (appears after card selection) -->
+    <div id="results" class="partners">
+      <p class="partner-count" id="partnerCount">0 partners</p>
+      <div class="table-container">
+        <div class="table-scroll">
+          <table id="transferTable">
+            <colgroup><col class="col-airline"><col><col><col></colgroup>
+            <thead>
+              <tr>
+                <th>Airline partner</th>
+                <th>Transfer ratio</th>
+                <th>Transfer time</th>
+                <th>Min. transfer</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
         </div>
-
-        <!-- Stats (appears after card selection) -->
-        <div id="stats" class="stats" style="display: none;">
-            <div class="stat-item">
-                <div class="stat-value" id="partnerCount">0</div>
-                <div class="stat-label">Partners</div>
-            </div>
-        </div>
-
-        <!-- Results Table -->
-        <div id="results" style="display: none;">
-            <div class="table-container">
-                <table id="transferTable">
-                    <thead>
-                        <tr>
-                            <th>Airline Partner</th>
-                            <th>Transfer Ratio</th>
-                            <th>Transfer Time</th>
-                            <th>Min. Transfer</th>
-                            <th>Increments</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <!-- Data will be inserted here -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Empty State -->
-        <div id="emptyState" class="empty-state">
-            <p>👆 Select a credit card to view transfer partners</p>
-        </div>
+      </div>
     </div>
 
-    <script>
+    <!-- Empty state -->
+    <p id="emptyState" class="empty-state">Select a credit card to view its transfer partners.</p>
+  </div>
+
+  <script>
         // Data
         const transferData = [
             { card: "American Express", partner: "Aer Lingus", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "Aeromexico", ratio: "1:1.6", time: "Up to 7 days", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "Air Canada", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "Air France/KLM", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "American Express", partner: "Alaska Airlines", ratio: "1:1 via Hawaiian Airlines", time: "up to 2 hours", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "All Nippon Airways", ratio: "1:1", time: "2-3 days", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "Avianca", ratio: "1:1", time: "Up to 1 hr", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "British Airways", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "American Express", partner: "Cathay Pacific", ratio: "1:1", time: "48+ hrs", minAmount: 1000, minIncrement: 1000 },
+            { card: "American Express", partner: "Cathay Pacific", ratio: "5:4", time: "48+ hrs", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "Delta", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "American Express", partner: "Emirates", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "American Express", partner: "Etihad", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
+            { card: "American Express", partner: "Emirates", ratio: "5:4", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "Finnair", ratio: "1:1 via British Airways", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "American Express", partner: "Hawaiian Air", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "Iberia", ratio: "1:1", time: "1-3 days", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "JetBlue", ratio: "2.5:2", time: "Instant", minAmount: 250, minIncrement: 250 },
             { card: "American Express", partner: "Qantas", ratio: "1:1", time: "Instant", minAmount: 500, minIncrement: 500 },
             { card: "American Express", partner: "Qatar Airways", ratio: "1:1", time: "48+ hrs", minAmount: 1000, minIncrement: 1000 },
             { card: "American Express", partner: "Singapore Airlines", ratio: "1:1", time: "Up to 24 hours", minAmount: 1000, minIncrement: 1000 },
-            { card: "American Express", partner: "Virgin Atlantic", ratio: "1:1", time: "Up to 48 hours", minAmount: 1000, minIncrement: 1000 },
+            { card: "American Express", partner: "Virgin Atlantic", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Bilt", partner: "Aer Lingus", ratio: "1:1", time: "N/A", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "Air Canada", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "Air France/KLM", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
-            { card: "Bilt", partner: "Alaska Airlines", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
+            { card: "Bilt", partner: "Alaska / Hawaiian (Atmos Rewards)", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "Avianca", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "British Airways", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "Cathay Pacific", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "Emirates", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
+            { card: "Bilt", partner: "Etihad", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "Finnair", ratio: "1:1 via British Airways", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
-            { card: "Bilt", partner: "Hawaiian Air", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "Iberia", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
-            { card: "Bilt", partner: "Qatar Airways", ratio: "1:1 via British Airways", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
+            { card: "Bilt", partner: "Japan Airlines", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
+            { card: "Bilt", partner: "JetBlue", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
+            { card: "Bilt", partner: "Qatar Airways", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
+            { card: "Bilt", partner: "Southwest", ratio: "1:1", time: "Varies", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
+            { card: "Bilt", partner: "TAP Air Portugal", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "Turkish Airlines", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "United Airlines", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
             { card: "Bilt", partner: "Virgin Atlantic", ratio: "1:1", time: "Instant", minAmount: "1,000 (Elite status), 2,000 (Blue Status)", minIncrement: 1000 },
@@ -421,13 +161,16 @@
             { card: "Capital One", partner: "Avianca", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 100 },
             { card: "Capital One", partner: "British Airways", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 100 },
             { card: "Capital One", partner: "Cathay Pacific", ratio: "1:1", time: "24-36 hrs", minAmount: 1000, minIncrement: 100 },
-            { card: "Capital One", partner: "Emirates", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 100 },
-            { card: "Capital One", partner: "Etihad", ratio: "1:1", time: "Up to 36 hrs", minAmount: 1000, minIncrement: 100 },
-            { card: "Capital One", partner: "EVA AIR", ratio: "2:1.5", time: "Instant", minAmount: 1000, minIncrement: 100 },
+            { card: "Capital One", partner: "Copa Airlines", ratio: "2:1.5", time: "Varies", minAmount: 1000, minIncrement: 100 },
+            { card: "Capital One", partner: "Emirates", ratio: "2:1.5", time: "Instant", minAmount: 1000, minIncrement: 100 },
+            { card: "Capital One", partner: "Etihad", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 100 },
+            { card: "Capital One", partner: "EVA AIR", ratio: "2:1.5", time: "24-36 hrs", minAmount: 1000, minIncrement: 100 },
             { card: "Capital One", partner: "Finnair", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 100 },
             { card: "Capital One", partner: "Iberia", ratio: "1:1 via British Airways", time: "Instant", minAmount: 1000, minIncrement: 100 },
+            { card: "Capital One", partner: "Japan Airlines", ratio: "2:1.5", time: "Instant", minAmount: 1000, minIncrement: 100 },
+            { card: "Capital One", partner: "JetBlue", ratio: "5:3", time: "Instant", minAmount: 1000, minIncrement: 100 },
             { card: "Capital One", partner: "Qantas", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 100 },
-            { card: "Capital One", partner: "Qatar Airways", ratio: "1:1 via British Airways", time: "Instant", minAmount: 1000, minIncrement: 100 },
+            { card: "Capital One", partner: "Qatar Airways", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 100 },
             { card: "Capital One", partner: "Singapore Airlines", ratio: "1:1", time: "Up to 48 hours", minAmount: 1000, minIncrement: 100 },
             { card: "Capital One", partner: "TAP Air Portugal", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 100 },
             { card: "Capital One", partner: "Turkish Airlines", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 100 },
@@ -436,17 +179,17 @@
             { card: "Chase", partner: "Air Canada", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "Air France/KLM", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "British Airways", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Chase", partner: "Emirates", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
+            { card: "Chase", partner: "Cathay Pacific", ratio: "1:1", time: "Varies", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "Finnair", ratio: "1:1 via British Airways", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "Iberia", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "JetBlue", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
+            { card: "Chase", partner: "Qantas", ratio: "1:1", time: "Varies", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "Qatar Airways", ratio: "1:1 via British Airways", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "Singapore Airlines", ratio: "1:1", time: "1-2 days", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "Southwest", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "United Airlines", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Chase", partner: "Virgin Atlantic", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "Aer Lingus", ratio: "1:1 via Qatar, British Airways", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Citi", partner: "Aeromexico", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "American Airlines", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "Air France/KLM", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "Avianca", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
@@ -457,115 +200,85 @@
             { card: "Citi", partner: "EVA AIR", ratio: "1:1", time: "1-2 days", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "Finnair", ratio: "1:1 via Qatar, British Airways", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "Iberia", ratio: "1:1 via Qatar, British Airways", time: "Instant", minAmount: 1000, minIncrement: 1000 },
+            { card: "Citi", partner: "Japan Airlines", ratio: "1:1", time: "Varies", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "JetBlue", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "Qantas", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Citi", partner: "Qatar Airways", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
+            { card: "Citi", partner: "Qatar Airways", ratio: "1:1", time: "1-2 days", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "Singapore Airlines", ratio: "1:1", time: "24-36 hrs", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "Thai Airways", ratio: "1:1", time: "7 days", minAmount: 1000, minIncrement: 1000 },
-            { card: "Citi", partner: "Turkish Airlines", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
+            { card: "Citi", partner: "Turkish Airlines", ratio: "1:1", time: "Up to 1 day", minAmount: 1000, minIncrement: 1000 },
             { card: "Citi", partner: "Virgin Atlantic", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Wells Fargo", partner: "Aer Lingus", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Wells Fargo", partner: "Air France/KLM", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Wells Fargo", partner: "Avianca", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Wells Fargo", partner: "British Airways", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Wells Fargo", partner: "Finnair", ratio: "1:1 via British Airways", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Wells Fargo", partner: "Iberia", ratio: "1:1", time: "N/A", minAmount: 1000, minIncrement: 1000 },
-            { card: "Wells Fargo", partner: "Qatar Airways", ratio: "1:1 via British Airways", time: "Instant", minAmount: 1000, minIncrement: 1000 },
-            { card: "Wells Fargo", partner: "Virgin Atlantic", ratio: "1:1", time: "Instant", minAmount: 1000, minIncrement: 1000 }
+            { card: "Wells Fargo", partner: "Aer Lingus", ratio: "1:1", time: "Instant", minAmount: 1, minIncrement: 1 },
+            { card: "Wells Fargo", partner: "Air France/KLM", ratio: "1:1", time: "Instant", minAmount: 1, minIncrement: 1 },
+            { card: "Wells Fargo", partner: "Avianca", ratio: "1:1", time: "Instant", minAmount: 1, minIncrement: 1 },
+            { card: "Wells Fargo", partner: "British Airways", ratio: "1:1", time: "Instant", minAmount: 1, minIncrement: 1 },
+            { card: "Wells Fargo", partner: "Cathay Pacific", ratio: "1:1", time: "Instant", minAmount: 1, minIncrement: 1 },
+            { card: "Wells Fargo", partner: "Finnair", ratio: "1:1 via British Airways", time: "Instant", minAmount: 1, minIncrement: 1 },
+            { card: "Wells Fargo", partner: "Iberia", ratio: "1:1", time: "N/A", minAmount: 1, minIncrement: 1 },
+            { card: "Wells Fargo", partner: "JetBlue", ratio: "1:1", time: "Instant", minAmount: 1, minIncrement: 1 },
+            { card: "Wells Fargo", partner: "Qatar Airways", ratio: "1:1 via British Airways", time: "Instant", minAmount: 1, minIncrement: 1 },
+            { card: "Wells Fargo", partner: "Virgin Atlantic", ratio: "1:1", time: "Instant", minAmount: 1, minIncrement: 1 }
         ];
 
-        let currentCard = '';
+        const els = {
+            buttons: document.querySelectorAll('.card-button'),
+            search: document.getElementById('searchContainer'),
+            searchInput: document.getElementById('searchInput'),
+            results: document.getElementById('results'),
+            count: document.getElementById('partnerCount'),
+            tbody: document.getElementById('tableBody'),
+            empty: document.getElementById('emptyState')
+        };
+
+        const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const pluralize = n => `${n} partner${n === 1 ? '' : 's'}`;
+
+        let currentRows = [];
 
         function selectCard(card) {
-            currentCard = card;
-            
-            // Update button states
-            const buttons = document.querySelectorAll('.card-button');
-            buttons.forEach(btn => {
-                if (btn.textContent === card || 
-                    (card === 'American Express' && btn.textContent === 'Amex')) {
-                    btn.classList.add('selected');
-                } else {
-                    btn.classList.remove('selected');
-                }
+            els.buttons.forEach(btn => {
+                const selected = btn.dataset.card === card;
+                btn.classList.toggle('selected', selected);
+                btn.setAttribute('aria-pressed', selected);
             });
 
-            // Show search and results
-            document.getElementById('searchContainer').style.display = 'block';
-            document.getElementById('stats').style.display = 'flex';
-            document.getElementById('results').style.display = 'block';
-            document.getElementById('emptyState').style.display = 'none';
-            
-            // Clear search
-            document.getElementById('searchInput').value = '';
-            
-            // Load data
-            loadTableData(card);
+            els.search.classList.add('visible');
+            els.results.classList.add('visible');
+            els.empty.style.display = 'none';
+            els.searchInput.value = '';
+
+            currentRows = transferData.filter(item => item.card === card);
+            renderRows(currentRows);
         }
 
-        function loadTableData(card) {
-            const filteredData = transferData.filter(item => item.card === card);
-            const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = '';
+        function renderRows(rows) {
+            if (!rows.length) {
+                els.tbody.innerHTML = '<tr class="no-match"><td colspan="4">No airlines match your search.</td></tr>';
+            } else {
+                els.tbody.innerHTML = rows.map(item => {
+                    const viaIndex = item.ratio.indexOf(' via ');
+                    const ratio = viaIndex > -1
+                        ? `<span class="ratio-main">${escapeHtml(item.ratio.slice(0, viaIndex))}</span><span class="ratio-note">${escapeHtml(item.ratio.slice(viaIndex + 1))}</span>`
+                        : `<span class="ratio-main">${escapeHtml(item.ratio)}</span>`;
 
-            filteredData.forEach(item => {
-                const row = tbody.insertRow();
-                
-                // Partner
-                row.insertCell(0).textContent = item.partner;
-                
-                // Ratio with formatting
-                const ratioCell = row.insertCell(1);
-                const ratioParts = item.ratio.split(' ');
-                if (ratioParts.length > 1 && item.ratio.includes('via')) {
-                    ratioCell.innerHTML = `<span class="ratio-main">${ratioParts[0]}</span><span class="ratio-note">${ratioParts.slice(1).join(' ')}</span>`;
-                } else {
-                    ratioCell.innerHTML = `<span class="ratio-main">${item.ratio}</span>`;
-                }
-                
-                // Time with badges
-                const timeCell = row.insertCell(2);
-                const timeLower = item.time.toLowerCase();
-                if (timeLower === 'instant' || timeLower.includes('instant')) {
-                    timeCell.innerHTML = '<span class="instant-badge">Instant</span>';
-                } else {
-                    timeCell.innerHTML = `<span class="slow-badge">${item.time}</span>`;
-                }
-                
-                // Min Amount with formatting
-                const minCell = row.insertCell(3);
-                if (typeof item.minAmount === 'string' && item.minAmount.includes('(')) {
-                    minCell.innerHTML = `${item.minAmount}`;
-                } else {
-                    minCell.textContent = item.minAmount.toLocaleString();
-                }
-                
-                // Increment
-                row.insertCell(4).textContent = item.minIncrement.toLocaleString();
-            });
+                    const instant = item.time.toLowerCase().includes('instant');
+                    const time = `<span class="time-label ${instant ? 'instant' : 'slow'}">${instant ? 'Instant' : escapeHtml(item.time)}</span>`;
 
-            // Update stats
-            document.getElementById('partnerCount').textContent = filteredData.length;
+                    const min = typeof item.minAmount === 'number' ? item.minAmount.toLocaleString() : escapeHtml(item.minAmount);
+
+                    return `<tr><td>${escapeHtml(item.partner)}</td><td>${ratio}</td><td>${time}</td><td>${min}</td></tr>`;
+                }).join('');
+            }
+            els.count.textContent = pluralize(rows.length);
         }
 
         function filterTable() {
-            const input = document.getElementById('searchInput');
-            const filter = input.value.toUpperCase();
-            const table = document.getElementById('transferTable');
-            const tr = table.getElementsByTagName('tr');
-
-            for (let i = 1; i < tr.length; i++) {
-                const partnerTd = tr[i].getElementsByTagName('td')[0];
-                if (partnerTd) {
-                    const txtValue = partnerTd.textContent || partnerTd.innerText;
-                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                        tr[i].style.display = '';
-                    } else {
-                        tr[i].style.display = 'none';
-                    }
-                }
-            }
+            const q = els.searchInput.value.trim().toLowerCase();
+            renderRows(currentRows.filter(item => item.partner.toLowerCase().includes(q)));
         }
+
+        els.buttons.forEach(btn => btn.addEventListener('click', () => selectCard(btn.dataset.card)));
+        els.searchInput.addEventListener('input', filterTable);
     </script>
 </body>
 </html>
